@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nana Tower — Nana Studio</title>
+  <style>
+    :root {
+      --bg-top: #090d16;
+      --bg-bottom: #131b2e;
+      --glass-surface: rgba(255, 255, 255, 0.09);
+      --glass-surface-strong: rgba(255, 255, 255, 0.14);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.35);
+      --accent-blue: #0a84ff;
+      --accent-cyan: #5ac8fa;
+      --accent-indigo: #5e5ce6;
+      --accent-green: #30d158;
+      --accent-pink: #ff375f;
+      --text-primary: #ffffff;
+      --text-secondary: rgba(235, 235, 245, 0.65);
+      --spring-ease: cubic-bezier(0.32, 0.72, 0, 1);
+      --bounce-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 15%, #1c2846 0%, var(--bg-top) 50%, var(--bg-bottom) 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .ambient-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(65px);
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatBlob 10s infinite alternate ease-in-out;
+    }
+
+    .blob-1 {
+      width: 240px;
+      height: 240px;
+      background: #0a84ff;
+      top: -60px;
+      left: -50px;
+    }
+
+    .blob-2 {
+      width: 260px;
+      height: 260px;
+      background: #5e5ce6;
+      bottom: -70px;
+      right: -50px;
+      animation-delay: -4s;
+    }
+
+    .blob-3 {
+      width: 180px;
+      height: 180px;
+      background: #30d158;
+      top: 45%;
+      left: 55%;
+      opacity: 0.25;
+      animation-delay: -7s;
+    }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(22px, -28px) scale(1.12); }
+    }
+
+    .glass-shell {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 100%);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 24px 50px rgba(0, 0, 0, 0.45),
+        inset 0 1px 1px var(--glass-highlight);
+      border-radius: 34px;
+      padding: 18px 18px 16px;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .top-pill {
+      width: 168px;
+      height: 28px;
+      background: rgba(0, 0, 0, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      color: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: all 0.4s var(--spring-ease);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    .screens-viewport {
+      position: relative;
+      width: 100%;
+    }
+
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: scale(0.95) translateY(12px);
+      transition: opacity 0.42s var(--spring-ease), transform 0.42s var(--spring-ease);
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .screen.visible {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .hero-icon-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 4px auto 12px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.35), rgba(94, 92, 230, 0.35));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      box-shadow: 0 12px 24px rgba(10, 132, 255, 0.25);
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.42;
+      margin-bottom: 16px;
+    }
+
+    .segment-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 3px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 4px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.28s var(--spring-ease);
+    }
+
+    .seg-btn.active {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .stats-val {
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(10, 132, 255, 0.92) 0%, rgba(0, 102, 235, 0.95) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 18px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+      box-shadow:
+        0 10px 24px rgba(10, 132, 255, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.22s var(--bounce-ease), filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.95);
+      filter: brightness(0.94);
+    }
+
+    .btn-glass {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 13px 16px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.22s var(--bounce-ease), background 0.2s ease;
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-glass:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .game-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .combo-badge {
+      color: var(--accent-green);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.25s var(--bounce-ease);
+    }
+
+    .combo-badge.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .canvas-frame {
+      width: 100%;
+      height: 360px;
+      border-radius: 24px;
+      background: rgba(8, 12, 24, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .tap-hint-overlay {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .result-center {
+      text-align: center;
+    }
+
+    .score-hero {
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -1.5px;
+      margin: 8px 0 4px;
+      background: linear-gradient(180deg, #ffffff 20%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .score-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .rank-glass-pill {
+      display: inline-block;
+      background: rgba(48, 209, 88, 0.18);
+      border: 1px solid rgba(48, 209, 88, 0.35);
+      color: #6ee7b7;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mini-stat {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 10px;
+    }
+
+    .mini-stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .mini-stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .studio-footer {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .studio-footer strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .toast-msg {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: rgba(30, 30, 36, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transition: transform 0.35s var(--spring-ease);
+      z-index: 99;
+      white-space: nowrap;
+    }
+
+    .toast-msg.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-blob blob-1"></div>
+  <div class="ambient-blob blob-2"></div>
+  <div class="ambient-blob blob-3"></div>
+
+  <div class="glass-shell">
+    <div class="top-pill" id="top-pill">
+      <span class="pill-dot"></span>
+      <span id="pill-text">Nana Studio</span>
+    </div>
+
+    <div class="screens-viewport">
+      <!-- ЭКРАН 1: СТАРТОВОЕ МЕНЮ -->
+      <div id="screen-start" class="screen active visible">
+        <div class="hero-icon-wrap">🏗️</div>
+        <h1>Nana Tower</h1>
+        <p class="subtitle">Складывай стеклянные этажи один на другой. Попадай идеально в центр, чтобы расширять платформу!</p>
+
+        <div class="glass-card">
+          <span class="segment-label">Скорость игры</span>
+          <div class="segmented-control" id="speed-segmented">
+            <button class="seg-btn" data-speed="slow">Лайт</button>
+            <button class="seg-btn active" data-speed="normal">Стандарт</button>
+            <button class="seg-btn" data-speed="fast">Турбо</button>
+          </div>
+
+          <div class="stats-row">
+            <span style="color: var(--text-secondary);">🏆 Личный рекорд:</span>
+            <span class="stats-val" id="start-best">0 этажей</span>
+          </div>
+        </div>
+
+        <button id="btn-play" class="btn-primary">Начать строительство</button>
+
+        <div class="studio-footer">
+          <span>Создано в <strong>Nana Studio</strong></span>
+          <span>@nana_tower_bot</span>
+        </div>
+      </div>
+
+      <!-- ЭКРАН 2: ИГРОВАЯ АРЕНА -->
+      <div id="screen-game" class="screen">
+        <div class="game-hud">
+          <div class="hud-pill">🏢 Этаж: <span id="hud-score">0</span></div>
+          <div class="hud-pill combo-badge" id="hud-combo">✨ Идеально x2</div>
+        </div>
+
+        <div class="canvas-frame" id="canvas-frame">
+          <canvas id="tower-canvas"></canvas>
+          <div class="tap-hint-overlay" id="tap-hint">Нажми на экран, чтобы поставить блок</div>
+        </div>
+
+        <button id="btn-drop" class="btn-primary">⬇ ПОСТАВИТЬ ЭТАЖ</button>
+      </div>
+
+      <!-- ЭКРАН 3: РЕЗУЛЬТАТ -->
+      <div id="screen-result" class="screen">
+        <div class="result-center">
+          <div class="score-hero" id="res-floors">0</div>
+          <div class="score-sub" id="res-floors-label">этажей построено</div>
+
+          <div class="rank-glass-pill" id="res-rank">Новичок архитектуры</div>
+
+          <div class="mini-grid">
+            <div class="mini-stat">
+              <span class="mini-stat-label">Режим игры</span>
+              <span class="mini-stat-val" id="res-mode">Стандарт</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">Макс. комбо</span>
+              <span class="mini-stat-val" id="res-combo">0x</span>
+            </div>
+          </div>
+
+          <button id="btn-share" class="btn-primary">📤 Поделиться в чате</button>
+          <button id="btn-again" class="btn-glass">Построить заново</button>
+          <button id="btn-home" class="btn-glass">В главное меню</button>
+        </div>
+
+        <div class="studio-footer">
+          <span>Игра от <strong>Nana Studio</strong></span>
+          <span>@nana_tower_bot</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toast-msg">Открываем Telegram...</div>
+
+  <script>
+    const BOT_USERNAME = "nana_tower_bot";
+    const STUDIO_NAME = "Nana Studio";
+
+    const SPEED_CONFIG = {
+      slow: { label: "Лайт", baseSpeed: 2.3, accel: 0.06 },
+      normal: { label: "Стандарт", baseSpeed: 3.3, accel: 0.09 },
+      fast: { label: "Турбо", baseSpeed: 4.6, accel: 0.12 }
+    };
+
+    const GLASS_PALETTES = [
+      ["#0a84ff", "#5ac8fa"],
+      ["#5e5ce6", "#bf5af2"],
+      ["#30d158", "#63e6e2"],
+      ["#ff9f0a", "#ffd60a"],
+      ["#ff375f", "#ff6482"],
+      ["#32ade6", "#64d2ff"]
+    ];
+
+    let selectedSpeed = "normal";
+    let bestFloors = parseInt(localStorage.getItem("nana_tower_best") || "0", 10);
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    function triggerHaptic(type = "light") {
+      if (tg && tg.HapticFeedback) {
+        if (type === "success" || type === "error" || type === "warning") {
+          tg.HapticFeedback.notificationOccurred(type);
+        } else {
+          tg.HapticFeedback.impactOccurred(type);
+        }
+      }
+    }
+
+    function setPillText(text) {
+      document.getElementById("pill-text").textContent = text;
+    }
+
+    function updateBestUI() {
+      document.getElementById("start-best").textContent = `${bestFloors} ${pluralizeFloors(bestFloors)}`;
+    }
+
+    function pluralizeFloors(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return "этаж";
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return "этажа";
+      return "этажей";
+    }
+
+    updateBestUI();
+
+    function switchScreen(targetId) {
+      const all = document.querySelectorAll(".screen");
+      all.forEach(s => {
+        s.classList.remove("visible");
+        setTimeout(() => {
+          if (!s.classList.contains("visible")) {
+            s.classList.remove("active");
+          }
+        }, 320);
+      });
+
+      const next = document.getElementById(targetId);
+      setTimeout(() => {
+        next.classList.add("active");
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            next.classList.add("visible");
+          });
+        });
+      }, 160);
+    }
+
+    document.querySelectorAll(".seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedSpeed = btn.dataset.speed;
+        triggerHaptic("light");
+      });
+    });
+
+    const canvas = document.getElementById("tower-canvas");
+    const ctx = canvas.getContext("2d");
+
+    let gameActive = false;
+    let animId = null;
+    let blocks = [];
+    let fallingPieces = [];
+    let particles = [];
+    let activeBlock = null;
+    let score = 0;
+    let combo = 0;
+    let maxCombo = 0;
+    let cameraY = 0;
+    let targetCameraY = 0;
+
+    const BLOCK_HEIGHT = 26;
+    const INITIAL_WIDTH = 175;
+    const PERFECT_TOLERANCE = 6;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function getPalette(index) {
+      return GLASS_PALETTES[index % GLASS_PALETTES.length];
+    }
+
+    function startGame() {
+      resizeCanvas();
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+
+      score = 0;
+      combo = 0;
+      maxCombo = 0;
+      cameraY = 0;
+      targetCameraY = 0;
+      blocks = [];
+      fallingPieces = [];
+      particles = [];
+
+      document.getElementById("hud-score").textContent = "0";
+      document.getElementById("hud-combo").classList.remove("show");
+      document.getElementById("tap-hint").style.opacity = "1";
+      setPillText("В игре • Nana Tower");
+
+      const baseX = (w - INITIAL_WIDTH) / 2;
+      const baseY = h - 52;
+      blocks.push({
+        x: baseX,
+        y: baseY,
+        w: INITIAL_WIDTH,
+        h: BLOCK_HEIGHT,
+        colors: getPalette(0)
+      });
+
+      spawnNextBlock();
+      gameActive = true;
+
+      if (animId) cancelAnimationFrame(animId);
+      loop();
+    }
+
+    function spawnNextBlock() {
+      const w = canvas.parentElement.clientWidth;
+      const prev = blocks[blocks.length - 1];
+      const cfg = SPEED_CONFIG[selectedSpeed];
+      const speed = cfg.baseSpeed + score * cfg.accel;
+      const dir = score % 2 === 0 ? 1 : -1;
+      const startX = dir === 1 ? -prev.w + 20 : w - 20;
+
+      activeBlock = {
+        x: startX,
+        y: prev.y - BLOCK_HEIGHT,
+        w: prev.w,
+        h: BLOCK_HEIGHT,
+        vx: speed * dir,
+        colors: getPalette(blocks.length)
+      };
+
+      if (blocks.length > 6) {
+        targetCameraY = (blocks.length - 6) * BLOCK_HEIGHT;
+      }
+    }
+
+    function placeBlock() {
+      if (!gameActive || !activeBlock) return;
+      document.getElementById("tap-hint").style.opacity = "0";
+
+      const prev = blocks[blocks.length - 1];
+      const delta = activeBlock.x - prev.x;
+      const absDelta = Math.abs(delta);
+
+      if (absDelta >= prev.w) {
+        fallingPieces.push({
+          x: activeBlock.x,
+          y: activeBlock.y,
+          w: activeBlock.w,
+          h: activeBlock.h,
+          vy: 2,
+          vx: activeBlock.vx * 0.4,
+          rot: 0,
+          vRot: delta > 0 ? 0.05 : -0.05,
+          colors: activeBlock.colors,
+          alpha: 1
+        });
+        activeBlock = null;
+        triggerHaptic("error");
+        endGame();
+        return;
+      }
+
+      if (absDelta <= PERFECT_TOLERANCE) {
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+
+        let newWidth = prev.w;
+        if (combo >= 3 && newWidth < INITIAL_WIDTH) {
+          newWidth = Math.min(INITIAL_WIDTH, newWidth + 10);
+        }
+        const alignedX = prev.x - (newWidth - prev.w) / 2;
+
+        blocks.push({
+          x: alignedX,
+          y: activeBlock.y,
+          w: newWidth,
+          h: BLOCK_HEIGHT,
+          colors: activeBlock.colors
+        });
+
+        spawnSparkles(alignedX + newWidth / 2, activeBlock.y + BLOCK_HEIGHT / 2, "#30d158");
+        triggerHaptic("success");
+
+        const comboEl = document.getElementById("hud-combo");
+        comboEl.textContent = `✨ Идеально x${combo}`;
+        comboEl.classList.add("show");
+      } else {
+        combo = 0;
+        document.getElementById("hud-combo").classList.remove("show");
+
+        const overlapW = prev.w - absDelta;
+        const newX = delta > 0 ? activeBlock.x : prev.x;
+
+        blocks.push({
+          x: newX,
+          y: activeBlock.y,
+          w: overlapW,
+          h: BLOCK_HEIGHT,
+          colors: activeBlock.colors
+        });
+
+        const cutX = delta > 0 ? newX + overlapW : activeBlock.x;
+        fallingPieces.push({
+          x: cutX,
+          y: activeBlock.y,
+          w: absDelta,
+          h: BLOCK_HEIGHT,
+          vy: 1.5,
+          vx: delta > 0 ? 1.4 : -1.4,
+          rot: 0,
+          vRot: delta > 0 ? 0.04 : -0.04,
+          colors: activeBlock.colors,
+          alpha: 1
+        });
+
+        triggerHaptic("light");
+      }
+
+      score++;
+      document.getElementById("hud-score").textContent = score;
+      spawnNextBlock();
+    }
+
+    function spawnSparkles(cx, cy, color) {
+      for (let i = 0; i < 14; i++) {
+        const angle = (Math.PI * 2 * i) / 14;
+        const spd = 1.5 + Math.random() * 2.5;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          life: 1,
+          color
+        });
+      }
+    }
+
+    function drawGlassBlock(x, y, w, h, colors, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const r = 8;
+
+      const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+      grad.addColorStop(0, colors[0]);
+      grad.addColorStop(1, colors[1]);
+
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.roundRect(x + 2, y + 2, Math.max(0, w - 4), h * 0.42, [6, 6, 2, 2]);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function loop() {
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+
+      ctx.clearRect(0, 0, w, h);
+
+      cameraY += (targetCameraY - cameraY) * 0.12;
+
+      ctx.save();
+      ctx.translate(0, cameraY);
+
+      for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i];
+        if (b.y + cameraY > h + 40) continue;
+        drawGlassBlock(b.x, b.y, b.w, b.h, b.colors, 1);
+      }
+
+      if (gameActive && activeBlock) {
+        activeBlock.x += activeBlock.vx;
+        if (activeBlock.x + activeBlock.w >= w - 6 && activeBlock.vx > 0) {
+          activeBlock.vx *= -1;
+        } else if (activeBlock.x <= 6 && activeBlock.vx < 0) {
+          activeBlock.vx *= -1;
+        }
+        drawGlassBlock(activeBlock.x, activeBlock.y, activeBlock.w, activeBlock.h, activeBlock.colors, 0.96);
+      }
+
+      for (let i = fallingPieces.length - 1; i >= 0; i--) {
+        const p = fallingPieces[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.rot += p.vRot;
+        p.alpha -= 0.025;
+
+        if (p.alpha <= 0) {
+          fallingPieces.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+        ctx.rotate(p.rot);
+        drawGlassBlock(-p.w / 2, -p.h / 2, p.w, p.h, p.colors, p.alpha);
+        ctx.restore();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= 0.04;
+        if (pt.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      if (gameActive || fallingPieces.length > 0 || particles.length > 0) {
+        animId = requestAnimationFrame(loop);
+      }
+    }
+
+    function endGame() {
+      gameActive = false;
+      setPillText("Финиш • Nana Tower");
+
+      if (score > bestFloors) {
+        bestFloors = score;
+        localStorage.setItem("nana_tower_best", String(bestFloors));
+        updateBestUI();
+      }
+
+      setTimeout(() => {
+        renderResultScreen();
+        switchScreen("screen-result");
+      }, 550);
+    }
+
+    function renderResultScreen() {
+      document.getElementById("res-floors").textContent = score;
+      document.getElementById("res-floors-label").textContent = `${pluralizeFloors(score)} построено`;
+      document.getElementById("res-mode").textContent = SPEED_CONFIG[selectedSpeed].label;
+      document.getElementById("res-combo").textContent = `${maxCombo}x`;
+
+      const rankEl = document.getElementById("res-rank");
+      if (score >= 30) {
+        rankEl.textContent = "👑 Легенда небоскрёбов";
+      } else if (score >= 18) {
+        rankEl.textContent = "⚡ Главный архитектор";
+      } else if (score >= 8) {
+        rankEl.textContent = "✨ Уверенный строитель";
+      } else {
+        rankEl.textContent = "🌱 Начинающий инженер";
+      }
+    }
+
+    document.getElementById("btn-play").addEventListener("click", () => {
+      triggerHaptic("medium");
+      switchScreen("screen-game");
+      setTimeout(startGame, 220);
+    });
+
+    document.getElementById("btn-drop").addEventListener("click", placeBlock);
+    document.getElementById("canvas-frame").addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      placeBlock();
+    });
+
+    document.getElementById("btn-again").addEventListener("click", () => {
+      triggerHaptic("medium");
+      switchScreen("screen-game");
+      setTimeout(startGame, 220);
+    });
+
+    document.getElementById("btn-home").addEventListener("click", () => {
+      triggerHaptic("light");
+      setPillText("Nana Studio");
+      switchScreen("screen-start");
+    });
+
+    document.getElementById("btn-share").addEventListener("click", () => {
+      const modeName = SPEED_CONFIG[selectedSpeed].label;
+      const floorWord = pluralizeFloors(score);
+      const shareText = `🏗️ Я построил башню в ${score} ${floorWord} (режим: ${modeName}, макс. комбо: ${maxCombo}x) в Nana Tower от ${STUDIO_NAME}! Сможешь выше? Проверь себя в @${BOT_USERNAME}`;
+      const botUrl = `https://t.me/${BOT_USERNAME}`;
+      const tgShareLink = `https://t.me/share/url?url=${encodeURIComponent(botUrl)}&text=${encodeURIComponent(shareText)}`;
+
+      triggerHaptic("medium");
+
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(tgShareLink);
+      } else {
+        window.open(tgShareLink, "_blank");
+        showToast("Открываем выбор чата Telegram...");
+      }
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById("toast-msg");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2400);
+    }
+  </script>
+</body>
+</html>
